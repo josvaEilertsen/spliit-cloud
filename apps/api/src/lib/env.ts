@@ -310,9 +310,36 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv = process.env): Env {
 }
 
 export const env = parseEnv()
-export const webOrigins = env.WEB_ORIGINS.split(',')
-  .map((origin) => origin.trim())
+/**
+ * Origins Vercel itself serves this deployment from. Vercel sets these system
+ * variables at runtime (hostnames, no scheme): the project's production domain
+ * (its shortest custom domain, e.g. tit-bus.app, or the vercel.app domain when
+ * there is none), plus this deployment's own and branch URLs. Trusting them
+ * means sign-up and sign-in keep working on a newly added custom domain even
+ * when WEB_ORIGINS still names only the old one; otherwise better-auth rejects
+ * the request's origin/callbackURL with a 403 the web app can only show as
+ * "Something went wrong".
+ */
+export function vercelOrigins(rawEnv: NodeJS.ProcessEnv = process.env) {
+  return [
+    rawEnv.VERCEL_PROJECT_PRODUCTION_URL,
+    rawEnv.VERCEL_BRANCH_URL,
+    rawEnv.VERCEL_URL,
+  ]
+    .map((host) => host?.trim())
+    .filter((host): host is string => Boolean(host))
+    .map((host) => (/^https?:\/\//.test(host) ? host : `https://${host}`))
+    .map((origin) => origin.replace(/\/+$/, ''))
+}
+
+const configuredWebOrigins = env.WEB_ORIGINS.split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean)
+
+// WEB_ORIGINS stays first: `webOrigins[0]` is used as the primary web URL.
+export const webOrigins = [
+  ...new Set([...configuredWebOrigins, ...vercelOrigins()]),
+]
 export const hasDatabaseEnv = !!env.DATABASE_URL
 
 export const DEFAULT_OIDC_PROVIDER_ID = 'oidc'

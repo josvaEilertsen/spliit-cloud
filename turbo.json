@@ -20,7 +20,10 @@
     "PUBLIC_DEFAULT_CURRENCY_CODE",
     "SIGNUP_MODE",
     "SMTP_HOST",
-    "SMTP_PORT"
+    "SMTP_PORT",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+    "VERCEL_BRANCH_URL",
+    "VERCEL_URL"
   ],
   "tasks": {
     "ci-checks": {

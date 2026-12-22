@@ -23,6 +23,17 @@ export function getErrorMessage(error: unknown): string {
   return String(error)
 }
 
+// Append the server's own reason (e.g. "Invalid origin") to a generic error
+// so a failed sign-in or sign-up says what actually went wrong.
+function withDetail(
+  message: string,
+  error: { status?: number; message?: string } | null,
+) {
+  const detail =
+    error?.message?.trim() || (error?.status ? `HTTP ${error.status}` : '')
+  return detail ? `${message} (${detail})` : message
+}
+
 function isSignupInviteRequired(
   error: { code?: string; message?: string } | null,
 ) {
@@ -86,7 +97,14 @@ export function useAuthPanel(options?: { redirectTo?: string }) {
           password: vars.password,
         })
         if (result.error) {
-          throw new Error(t('errors.invalidCredentials'))
+          // Only a real 401 means a wrong email or password. Anything else
+          // (rejected origin, server error) was previously hidden behind the
+          // same message, which made deployment problems look like typos.
+          throw new Error(
+            result.error.status === 401
+              ? t('errors.invalidCredentials')
+              : withDetail(t('errors.generic'), result.error),
+          )
         }
         return
       }
@@ -114,7 +132,7 @@ export function useAuthPanel(options?: { redirectTo?: string }) {
             ? t('errors.signupInviteRequired')
             : result.error.message?.includes('already')
               ? t('errors.invalidCredentials')
-              : t('errors.generic'),
+              : withDetail(t('errors.generic'), result.error),
         )
       }
     },
