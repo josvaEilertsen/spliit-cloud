@@ -62,6 +62,10 @@
   ],
   "rewrites": [
     { "source": "/trpc/(.*)", "destination": "/api/index" },
+    {
+      "source": "/auth/(complete-profile|forgot-password|reset-password|recover)",
+      "destination": "/index.html"
+    },
     { "source": "/auth/(.*)", "destination": "/api/index" },
     { "source": "/health", "destination": "/api/index" },
     { "source": "/health/(.*)", "destination": "/api/index" },
