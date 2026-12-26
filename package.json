@@ -10,6 +10,7 @@
   "type": "module",
   "scripts": {
     "build": "turbo --ui=tui run build",
+    "build:api-function": "bun run --filter @spliit/db prisma-generate && bun build apps/api/src/app.ts --target=node --format=esm --outfile=api/_bundle/app.mjs --external pg-native",
     "check": "turbo --ui=tui run check-formatting check-formatting:root lint check-types check-types:root",
     "check-formatting": "turbo --ui=tui run check-formatting check-formatting:root",
     "check-formatting:root": "oxfmt --check package.json turbo.json tsconfig.json vercel.json oxfmt.config.ts .oxlintrc.json AGENTS.md CODE_OF_CONDUCT.md CONTRIBUTING.md PRIVACY.md README.md ROADMAP.md SECURITY.md .devcontainer .github docs handoff api compose.dev.yaml compose.dokploy.yaml doctor.config.json",

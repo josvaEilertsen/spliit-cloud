@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "bun install",
+  "installCommand": "bun install && bun run build:api-function",
   "buildCommand": "bun run build",
   "outputDirectory": "apps/web/dist",
   "functions": {
